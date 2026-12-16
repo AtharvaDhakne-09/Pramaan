@@ -1,0 +1,12 @@
+.aider*
+.env
+.venv/
+node_modules/
+.pytest_cache/
+__pycache__/
+.next/
+*.db
+*.log
+*.tsbuildinfo
+.agents/
+backend/celerybeat-schedule
