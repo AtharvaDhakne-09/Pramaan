@@ -77,7 +77,7 @@ function EvidenceDetailContent({ item }: { item: EvidenceItem }) {
           className="flex items-center justify-center gap-2 w-full py-3 rounded-full bg-acidLime hover:bg-acidLimeHover text-darkCarbon text-xs font-black uppercase tracking-wider transition mt-4"
         >
           <ExternalLink className="w-3.5 h-3.5" />
-          <span>OPEN ORIGINAL SOURCE</span>
+          <span>{item.source_platform === 'upload' ? 'OPEN SHARED DOCUMENT' : 'OPEN SOURCE REPOSITORY'}</span>
         </a>
       )}
     </div>
@@ -108,8 +108,8 @@ export default function EvidencePage() {
     <div>
       <PageHeader
         title="EVIDENCE VAULT"
-        badge={`${all.length} VERIFIED`}
-        description="This is the proof behind every skill claim. Click any item to inspect the raw metadata, verification timestamp, and source API response."
+        badge={`${all.length} ITEMS`}
+        description="Review evidence that the creator has chosen to share. A verified status appears only when a recorded source check has completed."
       />
 
       {/* Platform filter tabs */}

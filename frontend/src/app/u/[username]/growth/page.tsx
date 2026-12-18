@@ -71,18 +71,18 @@ export default function GrowthPage() {
               <AreaChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#d2ff00" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#d2ff00" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#9bcaff" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#9bcaff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="month" stroke="#232d0c" tick={{ fill: '#d2ff00', fontSize: 10, fontWeight: 'bold' }} />
-                <YAxis domain={[400, 1000]} stroke="#232d0c" tick={{ fill: '#6b7280', fontSize: 10 }} />
+                <XAxis dataKey="month" stroke="#26354a" tick={{ fill: '#9bcaff', fontSize: 10, fontWeight: 'bold' }} />
+                <YAxis domain={[400, 1000]} stroke="#26354a" tick={{ fill: '#6b7280', fontSize: 10 }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#0a0d03', borderColor: '#d2ff00', borderRadius: '1rem', color: '#fff', fontSize: 12 }}
-                  itemStyle={{ color: '#d2ff00', fontWeight: 'bold' }}
+                  contentStyle={{ backgroundColor: '#080d17', borderColor: '#9bcaff', borderRadius: '1rem', color: '#fff', fontSize: 12 }}
+                  itemStyle={{ color: '#9bcaff', fontWeight: 'bold' }}
                   labelStyle={{ color: '#9ca3af', fontWeight: 'bold', fontSize: 10 }}
                 />
-                <Area type="monotone" dataKey="score" stroke="#d2ff00" strokeWidth={3} fillOpacity={1} fill="url(#scoreGrad)" />
+                <Area type="monotone" dataKey="score" stroke="#9bcaff" strokeWidth={3} fillOpacity={1} fill="url(#scoreGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -6,6 +6,9 @@ import { ShieldCheck, Sparkles, Link2, FileUp, Target, ArrowRight, Bell, User } 
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchDashboardOverview } from '@/lib/api';
 import { SkeletonCard } from '@/components/ui/SkeletonCard';
+import CountUp from '@/components/motion/CountUp';
+import SpotlightCard from '@/components/motion/SpotlightCard';
+import { motion } from 'motion/react';
 
 export default function DashboardOverviewPage() {
   const { user, loading: authLoading } = useAuth();
@@ -52,7 +55,7 @@ export default function DashboardOverviewPage() {
           <div>
             <p className="text-[10px] font-mono font-black uppercase tracking-widest text-acidLime mb-1">TODAY&apos;S REPUTATION INDEX</p>
             <div className="flex items-end gap-3">
-              <span className="text-6xl font-black text-acidLime text-glow-lime">{data?.reputation_score || 0}</span>
+              <CountUp value={data?.reputation_score || 0} className="text-6xl font-black text-acidLime text-glow-lime" />
               <span className="text-sm font-mono text-gray-400 mb-2">/ 1000</span>
             </div>
           </div>
@@ -109,13 +112,14 @@ export default function DashboardOverviewPage() {
         <h2 className="text-xs font-mono font-black uppercase tracking-widest text-acidLime mb-4">QUICK ACTIONS</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {QUICK_ACTIONS.map((action) => (
-            <Link key={action.href} href={action.href}
-              className="bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-2xl p-5 flex items-center gap-4 transition-all group">
-              <div className="w-10 h-10 rounded-xl bg-acidLime/10 border border-acidLime/20 flex items-center justify-center text-acidLime group-hover:bg-acidLime group-hover:text-darkCarbon transition-all">
-                {action.icon}
-              </div>
-              <p className="text-xs font-black text-white uppercase group-hover:text-acidLime transition">{action.label}</p>
-            </Link>
+            <SpotlightCard key={action.href} className="rounded-2xl">
+              <Link href={action.href} className="p-5 flex items-center gap-4 group">
+                <motion.div whileHover={{ scale: 1.06 }} className="w-10 h-10 rounded-xl bg-acidLime/10 border border-acidLime/20 flex items-center justify-center text-acidLime group-hover:bg-acidLime group-hover:text-darkCarbon transition-all">
+                  {action.icon}
+                </motion.div>
+                <p className="text-xs font-black text-white uppercase group-hover:text-acidLime transition">{action.label}</p>
+              </Link>
+            </SpotlightCard>
           ))}
         </div>
       </div>

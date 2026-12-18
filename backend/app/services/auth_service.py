@@ -65,6 +65,9 @@ def _create_user_profile(db: Session, user: User, data: dict) -> None:
 
 def register_user(db: Session, data: dict, ip: str | None = None) -> tuple[User, str, str]:
     clean_username = validate_username(data["username"])
+    role = data.get("role", "creator")
+    if role not in {"creator", "recruiter"}:
+        raise bad_request("Role must be either creator or recruiter.")
 
     if db.query(User).filter(User.email == data["email"]).first():
         raise conflict("Email is already registered.")
@@ -76,7 +79,7 @@ def register_user(db: Session, data: dict, ip: str | None = None) -> tuple[User,
         email=data["email"].lower(),
         hashed_password=get_password_hash(data["password"]),
         full_name=data["full_name"],
-        role=data.get("role", "creator"),
+        role=role,
         is_email_verified=settings.ENVIRONMENT == "development",
         email_verified_at=datetime.now(timezone.utc) if settings.ENVIRONMENT == "development" else None,
     )

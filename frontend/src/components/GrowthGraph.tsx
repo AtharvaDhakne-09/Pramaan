@@ -40,21 +40,21 @@ export default function GrowthGraph({ snapshots }: GrowthGraphProps) {
           <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#d2ff00" stopOpacity={0.5} />
-                <stop offset="95%" stopColor="#d2ff00" stopOpacity={0.0} />
+                <stop offset="5%" stopColor="#9bcaff" stopOpacity={0.5} />
+                <stop offset="95%" stopColor="#9bcaff" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <XAxis dataKey="month" stroke="#324012" tick={{ fill: '#d2ff00', fontSize: 11, fontWeight: 'bold' }} />
-            <YAxis domain={[400, 1000]} stroke="#324012" tick={{ fill: '#9ca3af', fontSize: 11 }} />
+            <XAxis dataKey="month" stroke="#26354a" tick={{ fill: '#9bcaff', fontSize: 11, fontWeight: 'bold' }} />
+            <YAxis domain={[400, 1000]} stroke="#26354a" tick={{ fill: '#9ca3af', fontSize: 11 }} />
             <Tooltip
-              contentStyle={{ backgroundColor: '#0a0d03', borderColor: '#d2ff00', borderRadius: '1rem', color: '#fff' }}
-              itemStyle={{ color: '#d2ff00', fontWeight: 'bold' }}
+              contentStyle={{ backgroundColor: '#080d17', borderColor: '#9bcaff', borderRadius: '1rem', color: '#fff' }}
+              itemStyle={{ color: '#9bcaff', fontWeight: 'bold' }}
               labelStyle={{ color: '#9ca3af', fontWeight: 'bold' }}
             />
             <Area
               type="monotone"
               dataKey="score"
-              stroke="#d2ff00"
+              stroke="#9bcaff"
               strokeWidth={4}
               fillOpacity={1}
               fill="url(#scoreGradient)"

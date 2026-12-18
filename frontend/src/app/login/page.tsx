@@ -3,9 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Lock, Mail, Github, LogIn, AlertCircle, Briefcase, UserRound } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { API_BASE } from '@/lib/auth';
 import { getSupabaseClient } from '@/lib/supabase';
+import SpotlightCard from '@/components/motion/SpotlightCard';
+import { fadeUp } from '@/lib/motion';
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
@@ -81,7 +84,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4">
-      <div className="w-full max-w-md bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-3xl p-8 shadow-2xl relative overflow-hidden transition-all duration-300">
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="w-full max-w-md">
+      <SpotlightCard className="p-8 shadow-2xl">
         <div className="absolute -top-20 -right-20 w-48 h-48 bg-acidLime/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="text-center space-y-3 mb-8">
@@ -150,7 +154,8 @@ export default function LoginPage() {
           <Link href="/register" className="text-acidLime font-bold underline uppercase">CREATE PASSPORT</Link>
         </div>
         <p className="text-[10px] text-gray-500 text-center mt-3 font-mono">Demo: {role === 'recruiter' ? 'recruiter_demo' : 'atharva'} / password123</p>
-      </div>
+      </SpotlightCard>
+      </motion.div>
     </div>
   );
 }

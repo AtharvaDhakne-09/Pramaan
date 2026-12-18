@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { usePassport } from '@/contexts/PassportContext';
 import { SkeletonCard } from '@/components/ui/SkeletonCard';
 import StatBadge from '@/components/ui/StatBadge';
-import { ShieldCheck, Zap, CheckCircle2, ArrowRight, FolderGit2, Code2, ExternalLink } from 'lucide-react';
+import { ShieldCheck, ArrowRight, FolderGit2, Code2, ExternalLink } from 'lucide-react';
+import { motion } from 'motion/react';
+import CountUp from '@/components/motion/CountUp';
+import SpotlightCard from '@/components/motion/SpotlightCard';
 
 export default function PassportOverviewPage() {
   const { passport, loading, username } = usePassport();
@@ -37,7 +40,7 @@ export default function PassportOverviewPage() {
       <div className="lg:col-span-2 space-y-6">
 
         {/* Bio Card */}
-        <div className="bg-darkCard border-2 border-darkBorder rounded-2xl p-6">
+        <SpotlightCard className="rounded-2xl border-2 p-6">
           <h2 className="text-xs font-mono font-black uppercase tracking-widest text-acidLime mb-3">ABOUT</h2>
           <p className="text-sm text-gray-200 leading-relaxed font-sans">{passport.bio}</p>
           <div className="flex flex-wrap gap-3 mt-4 text-xs font-mono text-gray-400">
@@ -45,7 +48,7 @@ export default function PassportOverviewPage() {
             {passport.branch && <span>📚 {passport.branch}</span>}
             {passport.career_goal && <span className="text-acidLime font-bold">🎯 Target: {passport.career_goal}</span>}
           </div>
-        </div>
+        </SpotlightCard>
 
         {/* Top Skills Strip */}
         <div className="bg-darkCard border-2 border-darkBorder rounded-2xl p-6">
@@ -66,7 +69,13 @@ export default function PassportOverviewPage() {
                     <span className="text-xs font-mono font-bold text-acidLime">{skill.confidence_score}%</span>
                   </div>
                   <div className="w-full h-1.5 bg-darkBorder rounded-full overflow-hidden">
-                    <div className="h-full bg-acidLime rounded-full" style={{ width: `${skill.confidence_score}%` }} />
+                    <motion.div
+                      className="h-full bg-acidLime rounded-full"
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${skill.confidence_score}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    />
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-gray-500 shrink-0 w-20 text-right">{skill.evidence_count} PROOF</span>
@@ -117,7 +126,7 @@ export default function PassportOverviewPage() {
         <div className="bg-darkCard border-2 border-acidLime/40 rounded-2xl p-6 space-y-4">
           <h2 className="text-[10px] font-mono font-black uppercase tracking-widest text-gray-400">REPUTATION INDEX</h2>
           <div className="text-center py-2">
-            <span className="text-5xl font-black text-acidLime text-glow-lime block">{passport.reputation_score}</span>
+            <CountUp value={passport.reputation_score} className="text-5xl font-black text-acidLime text-glow-lime block" />
             <span className="text-xs font-mono text-gray-400 uppercase">/ 1000 GLOBAL INDEX</span>
           </div>
           <div className="w-full h-2 bg-darkBorder rounded-full overflow-hidden">
@@ -125,26 +134,26 @@ export default function PassportOverviewPage() {
           </div>
           <div className="text-center">
             <span className="text-xs font-black text-acidLime uppercase tracking-widest">
-              {passport.reputation_score >= 850 ? 'WORLD CLASS PROOF' :
-               passport.reputation_score >= 700 ? 'ADVANCED PRACTITIONER' :
-               passport.reputation_score >= 500 ? 'VERIFIED DEVELOPER' : 'BUILDING REPUTATION'}
+              {passport.reputation_score >= 850 ? 'STRONG EVIDENCE COVERAGE' :
+               passport.reputation_score >= 700 ? 'ESTABLISHED EVIDENCE BASE' :
+               passport.reputation_score >= 500 ? 'GROWING EVIDENCE BASE' : 'BUILDING AN EVIDENCE BASE'}
             </span>
           </div>
         </div>
 
         {/* Trust Seal */}
         <div className="bg-darkCard border-2 border-darkBorder rounded-2xl p-5">
-          <h2 className="text-[10px] font-mono font-black uppercase tracking-widest text-gray-400 mb-4">ZERO-TRUST SEAL</h2>
+          <h2 className="text-[10px] font-mono font-black uppercase tracking-widest text-gray-400 mb-4">VERIFIED EVIDENCE RATIO</h2>
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-acidLime flex items-center justify-center text-darkCarbon shrink-0">
               <ShieldCheck className="w-5 h-5 stroke-[3]" />
             </div>
             <div>
               <span className="text-xl font-black text-white block">{passport.trust_score}%</span>
-              <span className="text-[10px] font-mono text-acidLime uppercase">VERIFIED</span>
+              <span className="text-[10px] font-mono text-acidLime uppercase">OF SUBMITTED ITEMS</span>
             </div>
           </div>
-          <p className="text-[11px] text-gray-400 font-sans">All evidence independently verified against original source APIs and cryptographic signatures.</p>
+          <p className="text-[11px] text-gray-400 font-sans">This is the share of submitted evidence marked verified by a recorded check. AI analysis alone does not count as verification.</p>
         </div>
 
         {/* Evidence Count + Skills count */}

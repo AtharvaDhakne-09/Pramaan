@@ -1,210 +1,184 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ShieldCheck, Sparkles, ArrowRight, UserCheck, Zap, Award, Cpu, CheckCircle2 } from 'lucide-react';
-import CandidateCard from '@/components/CandidateCard';
+import {
+  ArrowRight,
+  BadgeCheck,
+  BookOpenCheck,
+  Braces,
+  FileCheck2,
+  GitBranch,
+  Layers3,
+  LockKeyhole,
+  Network,
+  ShieldCheck,
+  Sparkles,
+  UserRoundSearch,
+} from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import CinematicEvidenceStage from '@/components/effects/CinematicEvidenceStage';
+import ScrollProgress from '@/components/effects/ScrollProgress';
+import EvidenceGraph from '@/components/effects/EvidenceGraph';
+import { PageScrollWorld, ScrollDepthCard } from '@/components/effects/PageScrollWorld';
 
-const DEMO_PASSPORTS = [
-  { id: 1, username: 'atharva', full_name: 'Atharva Dhakne', college: 'PICT Pune', career_goal: 'AI Engineer', reputation_score: 850, trust_score: 98, verified_skills_count: 5, top_skills: ['Python', 'FastAPI', 'PyTorch'] },
+const evidenceTypes = [
+  { number: '01', name: 'Repositories', cue: 'Source history', icon: GitBranch },
+  { number: '02', name: 'Projects', cue: 'Work in context', icon: Layers3 },
+  { number: '03', name: 'Credentials', cue: 'External proof', icon: FileCheck2 },
+  { number: '04', name: 'Technical writing', cue: 'Ideas made inspectable', icon: BookOpenCheck },
 ];
 
-export default function LandingPage() {
-  const [usernameInput, setUsernameInput] = useState('');
-  const router = useRouter();
+const sequence = [
+  { index: '01', title: 'Submit evidence', copy: 'Bring real work and its original source into one place.', icon: GitBranch },
+  { index: '02', title: 'Analyze the work', copy: 'AI organizes evidence and keeps the source attached.', icon: Sparkles },
+  { index: '03', title: 'Identify skills', copy: 'Skills are grounded in the artifacts that demonstrate them.', icon: Braces },
+  { index: '04', title: 'Share a passport', copy: 'Give people a clear path from capability back to proof.', icon: ShieldCheck },
+];
 
-  const handlePassportSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!usernameInput.trim()) return;
-    const clean = usernameInput.trim().replace('@', '');
-    router.push(`/u/${clean}`);
-  };
+function EvidenceRail() {
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-58%']);
+  const reduced = useReducedMotion();
 
   return (
-    <div className="space-y-20 py-4">
-      
-      {/* Lando Norris Style Running Neon Ticker Marquee */}
-      <div className="overflow-hidden bg-acidLime text-darkCarbon font-black py-2.5 uppercase tracking-widest text-xs sm:text-sm border-y-2 border-darkCarbon shadow-lg">
-        <div className="whitespace-nowrap flex gap-8 animate-marquee">
-          <span>⚡ DON'T CLAIM YOUR SKILLS. PROVE THEM.</span>
-          <span>•</span>
-          <span>DETERMINISTIC REPUTATION ENGINE</span>
-          <span>•</span>
-          <span>ZERO-TRUST IDENTITY SEAL</span>
-          <span>•</span>
-          <span>UNFORGEABLE DIGITAL PASSPORT</span>
-          <span>•</span>
-          <span>⚡ DON'T CLAIM YOUR SKILLS. PROVE THEM.</span>
-          <span>•</span>
-          <span>DETERMINISTIC REPUTATION ENGINE</span>
-          <span>•</span>
-          <span>ZERO-TRUST IDENTITY SEAL</span>
-          <span>•</span>
+    <>
+      <section id="evidence" className="relative hidden md:block">
+        <div ref={sectionRef} className={reduced ? 'relative' : 'relative h-[280vh]'}>
+          <div className={`${reduced ? 'flex min-h-screen' : 'sticky top-[72px] flex h-[calc(100svh-72px)]'} flex-col justify-center overflow-hidden border-y border-white/[0.08] bg-transparent`}>
+          <div className="mx-auto w-full max-w-7xl px-8 pb-10">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-300">The evidence field</p>
+            <h2 className="mt-4 max-w-4xl text-5xl font-semibold leading-[0.95] tracking-[-0.055em] text-white lg:text-7xl">Different work. One readable trail.</h2>
+          </div>
+          <motion.div style={reduced ? undefined : { x }} className={reduced ? 'mx-auto grid w-full max-w-7xl grid-cols-2 gap-4 px-8' : 'flex w-[220vw] gap-5 px-[max(2rem,calc((100vw-80rem)/2))]'}>
+            {evidenceTypes.map(({ number, name, cue, icon: Icon }) => (
+              <article key={number} className={`relative flex h-[34vh] min-h-[270px] ${reduced ? 'w-full' : 'w-[48vw] max-w-[660px] shrink-0'} flex-col justify-between overflow-hidden border border-white/[0.11] bg-gradient-to-br from-[#142b46]/82 via-[#101c34]/76 to-[#0b1428]/72 backdrop-blur-[2px] p-7 lg:p-10`}>
+                <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full border border-sky-200/[0.10]" />
+                <div className="absolute -right-2 -top-2 h-32 w-32 rounded-full border border-violet-200/[0.12]" />
+                <div className="relative flex items-start justify-between">
+                  <span className="font-mono text-xs text-sky-200/70">{number} / 04</span>
+                  <Icon className="h-6 w-6 text-sky-200" strokeWidth={1.4} />
+                </div>
+                <div className="relative">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">{cue}</p>
+                  <h3 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-white lg:text-5xl">{name}</h3>
+                </div>
+              </article>
+            ))}
+            <div className={`flex h-[34vh] min-h-[270px] ${reduced ? 'w-full' : 'w-[48vw] max-w-[660px] shrink-0'} flex-col justify-between border border-sky-200/20 bg-sky-200/[0.05] p-7 lg:p-10`}>
+              <Network className="h-6 w-6 text-sky-200" strokeWidth={1.4} />
+              <div><p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">Connected by context</p><h3 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-white lg:text-5xl">A skill with a source.</h3></div>
+            </div>
+          </motion.div>
+          <div className="mx-auto mt-8 flex w-full max-w-7xl items-center gap-4 px-8">
+            <div className="h-px flex-1 bg-white/10"><motion.div className="h-full origin-left bg-sky-200" style={{ scaleX: scrollYProgress }} /></div>
+            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-gray-500">{reduced ? 'Evidence types' : 'Scroll to trace'}</span>
+          </div>
+          </div>
         </div>
+      </section>
+      <section id="evidence-mobile" className="space-y-3 border-y border-white/[0.08] bg-transparent px-5 py-20 md:hidden">
+        <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-300">The evidence field</p>
+        <h2 className="mb-9 text-4xl font-semibold leading-[0.95] tracking-[-0.05em] text-white">Different work. One readable trail.</h2>
+        {evidenceTypes.map(({ number, name, cue, icon: Icon }) => (
+          <article key={number} className="flex min-h-40 flex-col justify-between border border-white/[0.11] bg-gradient-to-br from-[#142b46]/82 to-[#0b1428]/72 p-5 backdrop-blur-[2px]">
+            <div className="flex justify-between"><span className="font-mono text-xs text-sky-200/70">{number} / 04</span><Icon className="h-5 w-5 text-sky-200" /></div>
+            <div><p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gray-500">{cue}</p><h3 className="mt-2 text-2xl font-semibold tracking-tight text-white">{name}</h3></div>
+          </article>
+        ))}
+      </section>
+    </>
+  );
+}
+
+export default function LandingPage() {
+  const reduced = useReducedMotion();
+
+  return (
+    <div className="relative isolate overflow-x-clip bg-[linear-gradient(130deg,#07101e_0%,#10213a_36%,#18233d_67%,#0b1e2a_100%)] text-[#f3f6fc]">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_18%,rgba(25,125,187,.34),transparent_38%),radial-gradient(ellipse_at_84%_44%,rgba(99,71,176,.3),transparent_40%),radial-gradient(ellipse_at_35%_92%,rgba(20,151,156,.2),transparent_38%),linear-gradient(135deg,rgba(8,18,35,.28),rgba(8,15,31,.16))]" />
+        <div className="absolute -left-48 top-[12%] h-[36rem] w-[36rem] rounded-full bg-cyan-400/[0.12] blur-[150px]" />
+        <div className="absolute -right-48 top-[54%] h-[40rem] w-[40rem] rounded-full bg-violet-500/[0.13] blur-[170px]" />
+        <PageScrollWorld />
       </div>
+      <div className="relative z-[1]">
+      <ScrollProgress />
+      <CinematicEvidenceStage />
 
-      {/* Hero Section */}
-      <section className="relative text-center max-w-5xl mx-auto pt-6 pb-12">
-        
-        {/* Glow orb */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-acidLime/15 rounded-full blur-[120px] -z-10 pointer-events-none" />
-
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-darkCard border-2 border-acidLime/40 text-acidLime text-xs font-black uppercase tracking-wider mb-8 box-glow-lime">
-          <ShieldCheck className="w-4 h-4 text-acidLime" />
-          <span>EVIDENCE-BASED REPUTATION PLATFORM</span>
-        </div>
-
-        {/* Mega Headline */}
-        <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-white tracking-tighter uppercase leading-[0.95] mb-8">
-          DON'T CLAIM YOUR SKILLS.{' '}
-          <span className="text-acidLime text-glow-lime block mt-2">
-            PROVE THEM.
-          </span>
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-base sm:text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed font-sans font-medium">
-          Pramaan automatically builds an unforgeable, explainable digital identity by analyzing real work, verified commits, peer-reviewed papers, and competitive achievements.
-        </p>
-
-        {/* Quick URL Passport Bar */}
-        <div className="mt-10 max-w-lg mx-auto">
-          <form onSubmit={handlePassportSearch} className="relative flex items-center">
-            <div className="absolute left-5 text-xs font-mono font-black text-acidLime uppercase tracking-wider">
-              PRAMAAN.AI/@
-            </div>
-            <input
-              type="text"
-              placeholder="ATHARVA"
-              value={usernameInput}
-              onChange={(e) => setUsernameInput(e.target.value)}
-              className="w-full pl-36 pr-32 py-4 rounded-full bg-darkCard border-2 border-darkBorder text-white placeholder-gray-500 text-sm font-mono font-bold uppercase focus:outline-none focus:border-acidLime focus:ring-2 focus:ring-acidLime/40 transition shadow-2xl"
-            />
-            <button
-              type="submit"
-              className="absolute right-2 px-6 py-2.5 rounded-full bg-acidLime hover:bg-acidLimeHover text-darkCarbon text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shadow-lg"
-            >
-              <span>EXPLORE</span>
-              <ArrowRight className="w-4 h-4 stroke-[3]" />
-            </button>
-          </form>
-          <p className="text-xs text-gray-400 mt-3 font-mono">
-            SEARCH DEMO PASSPORTS:{' '}
-            <button type="button" onClick={() => router.push('/u/atharva')} className="text-acidLime font-bold underline">@ATHARVA</button>,{' '}
-            <button type="button" onClick={() => router.push('/u/aniket_ai')} className="text-acidLime font-bold underline">@ANIKET_AI</button>,{' '}
-            <button type="button" onClick={() => router.push('/u/backendguru')} className="text-acidLime font-bold underline">@BACKENDGURU</button>
-          </p>
-        </div>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-10">
-          <Link
-            href="/dashboard"
-            className="px-8 py-4 rounded-full bg-acidLime hover:bg-acidLimeHover text-darkCarbon font-black text-sm uppercase tracking-wider shadow-xl shadow-acidLime/25 transition transform active:scale-95 flex items-center gap-2"
-          >
-            <Sparkles className="w-4 h-4 stroke-[3]" />
-            <span>BUILD YOUR PASSPORT</span>
-          </Link>
-          
-          <Link
-            href="/recruiter"
-            className="px-8 py-4 rounded-full bg-darkCard border-2 border-darkBorder hover:border-acidLime text-gray-200 hover:text-white font-black text-sm uppercase tracking-wider transition flex items-center gap-2"
-          >
-            <UserCheck className="w-4 h-4 text-acidLime" />
-            <span>RECRUITER EVALUATION</span>
-          </Link>
-        </div>
-
-      </section>
-
-      {/* Stats Counter Section (Lando Norris style huge numbers) */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto text-center font-mono">
-        <div className="bg-darkCard border-2 border-darkBorder rounded-3xl p-6">
-          <span className="text-4xl sm:text-5xl font-black text-acidLime text-glow-lime block">1000</span>
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 block">MAX REPUTATION INDEX</span>
-        </div>
-        <div className="bg-darkCard border-2 border-darkBorder rounded-3xl p-6">
-          <span className="text-4xl sm:text-5xl font-black text-acidLime text-glow-lime block">100%</span>
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 block">VERIFIED EVIDENCE</span>
-        </div>
-        <div className="bg-darkCard border-2 border-darkBorder rounded-3xl p-6">
-          <span className="text-4xl sm:text-5xl font-black text-acidLime text-glow-lime block">0%</span>
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 block">BLACK-BOX AI HALLUCINATION</span>
-        </div>
-        <div className="bg-darkCard border-2 border-darkBorder rounded-3xl p-6">
-          <span className="text-4xl sm:text-5xl font-black text-acidLime text-glow-lime block">10+</span>
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1 block">INTEGRATED PLATFORMS</span>
+      <section id="how" className="relative overflow-hidden bg-transparent px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
+            <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-200">How it works</p><h2 className="mt-5 max-w-xl text-5xl font-semibold leading-[0.92] tracking-[-0.06em] text-white sm:text-7xl">Work moves.<br />Proof stays linked.</h2></div>
+            <p className="max-w-lg pb-2 text-sm leading-relaxed text-slate-400">A clear sequence takes raw professional work and turns it into an identity people can inspect at the source.</p>
+          </div>
+          <div className="mt-16 grid border-y border-white/[0.12] md:grid-cols-4">
+            {sequence.map(({ index, title, copy, icon: Icon }, i) => (
+              <ScrollDepthCard key={index} index={i} className="[transform-style:preserve-3d]">
+                <article className="group relative flex min-h-[250px] flex-col border-b border-white/[0.12] p-6 md:border-b-0 md:border-r last:md:border-r-0 lg:p-8">
+                  <div className="flex items-center justify-between"><span className="font-mono text-[10px] text-slate-500">{index}</span><Icon className="h-5 w-5 text-sky-200 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" strokeWidth={1.5} /></div>
+                  <div className="mt-auto"><h3 className="text-xl font-semibold tracking-tight text-white">{title}</h3><p className="mt-3 max-w-[250px] text-sm leading-relaxed text-slate-300">{copy}</p></div>
+                  {i < sequence.length - 1 && <ArrowRight aria-hidden="true" className="absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 bg-[#122039] text-sky-200 md:block" />}
+                </article>
+              </ScrollDepthCard>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Core Philosophy & Features Grid */}
-      <section className="space-y-8 max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">
-            WHY PRAMAAN REPLACES RESUMES
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-400 mt-2">
-            Resumes are self-written claims. Pramaan turns commits, code, and citations into verifiable proof.
-          </p>
-        </div>
+      <EvidenceRail />
+      <EvidenceGraph />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <div className="bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-3xl p-8 transition-all duration-300 shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-acidLime flex items-center justify-center text-darkCarbon mb-6">
-              <ShieldCheck className="w-8 h-8 stroke-[2.5]" />
+      <section id="passport" className="relative isolate overflow-hidden px-5 py-24 sm:px-10 lg:px-16 lg:py-36">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_74%_46%,rgba(89,126,220,.18),transparent_38%),linear-gradient(110deg,#080d17,#0b1120_60%,#101022)]" />
+        <div className="absolute right-[8%] top-1/2 hidden h-[480px] w-[480px] -translate-y-1/2 rounded-full border border-sky-100/[0.12] lg:block" />
+        <div className="absolute right-[13%] top-1/2 hidden h-[380px] w-[380px] -translate-y-1/2 rounded-full border border-violet-200/[0.14] lg:block" />
+        <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_.8fr] lg:items-center">
+          <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-200">A professional passport</p><h2 className="mt-5 max-w-2xl text-5xl font-semibold leading-[0.9] tracking-[-0.065em] text-white sm:text-7xl">A profile you can follow all the way back.</h2><p className="mt-6 max-w-lg text-sm leading-relaxed text-slate-300">Make skills, work history and source evidence part of one shareable identity. Every signal stays open to inspection.</p><Link href="/register" className="mt-8 inline-flex items-center gap-3 border-b border-sky-200/50 pb-3 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-100 transition hover:border-sky-100 hover:text-white">Build your passport <ArrowRight className="h-4 w-4" /></Link></div>
+          <ScrollDepthCard index={2} className="relative mx-auto w-full max-w-[450px] lg:min-h-[500px]">
+            <div className="absolute inset-x-5 bottom-1 top-5 rotate-6 border border-sky-100/25 bg-sky-200/[0.06] shadow-[0_0_80px_rgba(105,172,238,.12)]" />
+            <div className="relative border border-white/15 bg-[#0b1220]/90 p-6 shadow-[0_50px_100px_-50px_rgba(45,132,220,.38)] backdrop-blur-sm sm:p-8">
+              <div className="flex items-center justify-between border-b border-white/10 pb-5"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center border border-sky-200/30 bg-sky-100/[0.07] text-sky-100"><ShieldCheck className="h-4 w-4" /></span><div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white">Professional Passport</p><p className="mt-1 font-mono text-[8px] uppercase tracking-[0.17em] text-slate-500">Evidence-linked identity</p></div></div><BadgeCheck className="h-5 w-5 text-sky-200" /></div>
+              <div className="py-8"><div className="flex items-center gap-4"><div className="grid h-14 w-14 place-items-center border border-violet-200/25 bg-gradient-to-br from-sky-200/15 to-violet-200/10"><Network className="h-6 w-6 text-sky-100" strokeWidth={1.3} /></div><div><p className="text-xl font-semibold tracking-tight text-white">Your work, connected</p><p className="mt-1 text-xs text-slate-400">Skills linked to their sources</p></div></div>
+                <div className="mt-8 space-y-3"><div className="flex items-center justify-between border-l-2 border-sky-200/80 bg-white/[0.035] px-4 py-3"><span className="text-xs font-medium text-slate-200">Technical evidence</span><GitBranch className="h-4 w-4 text-sky-200" /></div><div className="ml-5 flex items-center justify-between border-l-2 border-violet-200/70 bg-white/[0.025] px-4 py-3"><span className="text-xs font-medium text-slate-300">Demonstrated skills</span><Braces className="h-4 w-4 text-violet-200" /></div><div className="ml-10 flex items-center justify-between border-l-2 border-cyan-100/70 bg-white/[0.02] px-4 py-3"><span className="text-xs font-medium text-slate-400">Inspectable sources</span><FileCheck2 className="h-4 w-4 text-cyan-100" /></div></div>
+              </div>
+              <div className="flex items-center justify-between border-t border-white/10 pt-4"><span className="font-mono text-[8px] uppercase tracking-[0.15em] text-slate-500">No unsupported claims</span><span className="font-mono text-[8px] uppercase tracking-[0.15em] text-sky-200">Shareable by design</span></div>
             </div>
-            <h3 className="text-xl font-black uppercase text-white mb-3 tracking-tight">DETERMINISTIC ENGINE</h3>
-            <p className="text-xs text-gray-300 leading-relaxed font-sans">
-              No black-box AI scores. Reputation is calculated deterministically using mathematical scoring formulas backed by explicit commit signatures, pull requests, and verified certificates.
-            </p>
-          </div>
-
-          <div className="bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-3xl p-8 transition-all duration-300 shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-acidLime flex items-center justify-center text-darkCarbon mb-6">
-              <Cpu className="w-8 h-8 stroke-[2.5]" />
-            </div>
-            <h3 className="text-xl font-black uppercase text-white mb-3 tracking-tight">PROJECT INTELLIGENCE</h3>
-            <p className="text-xs text-gray-300 leading-relaxed font-sans">
-              Evaluates architectural depth, security scores, documentation grades, and dev time without forcing recruiters to browse raw code repositories.
-            </p>
-          </div>
-
-          <div className="bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-3xl p-8 transition-all duration-300 shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-acidLime flex items-center justify-center text-darkCarbon mb-6">
-              <Zap className="w-8 h-8 stroke-[2.5]" />
-            </div>
-            <h3 className="text-xl font-black uppercase text-white mb-3 tracking-tight">VELOCITY & GROWTH</h3>
-            <p className="text-xs text-gray-300 leading-relaxed font-sans">
-              Tracks career progression and skill growth over time. Continuous updates reflect ongoing open-source contributions and newly verified achievements.
-            </p>
-          </div>
-
+          </ScrollDepthCard>
         </div>
       </section>
 
-      {/* Featured Candidates Showcase */}
-      <section className="space-y-6 max-w-6xl mx-auto">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-black uppercase text-white tracking-tight">VERIFIED DIGITAL PASSPORTS</h2>
-            <p className="text-xs text-gray-400 mt-1">Explore real proof profiles built on Pramaan.</p>
-          </div>
-          <Link href="/recruiter" className="text-xs font-bold text-acidLime uppercase tracking-wider hover:underline flex items-center gap-1">
-            <span>EXPLORE ALL CANDIDATES</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {DEMO_PASSPORTS.map((candidate) => (
-            <CandidateCard key={candidate.id} candidate={candidate} />
-          ))}
+      <section id="recruiters" className="border-y border-white/[0.08] bg-transparent px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+          <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-200">For recruiters</p><h2 className="mt-5 max-w-lg text-5xl font-semibold leading-[0.92] tracking-[-0.06em] text-white sm:text-6xl">Read the work behind the words.</h2><p className="mt-6 max-w-md text-sm leading-relaxed text-slate-400">Explore professional profiles through demonstrated skills and evidence trails. Open a source when you need the context.</p><Link href="/recruiter" className="mt-8 inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.15em] text-sky-100 hover:text-white">Explore recruiter tools <ArrowRight className="h-4 w-4" /></Link></div>
+          <div className="relative overflow-hidden border border-white/10 bg-[#080e19] p-6 sm:p-9"><div className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgba(120,160,255,.12),transparent_45%)]" /><div className="relative flex items-center justify-between border-b border-white/10 pb-5"><div><p className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">Recruiter view</p><p className="mt-2 text-lg font-semibold text-white">Capability, with context</p></div><UserRoundSearch className="h-6 w-6 text-sky-200" strokeWidth={1.4} /></div><div className="relative grid gap-px bg-white/10 sm:grid-cols-2"><div className="bg-[#080e19] py-6 pr-5"><p className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Explore</p><p className="mt-2 text-sm font-medium text-white">Skills and professional evidence</p></div><div className="bg-[#080e19] py-6 sm:pl-5"><p className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Inspect</p><p className="mt-2 text-sm font-medium text-white">Source material behind each signal</p></div><div className="bg-[#080e19] py-6 pr-5"><p className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Compare</p><p className="mt-2 text-sm font-medium text-white">Candidates through visible criteria</p></div><div className="bg-[#080e19] py-6 sm:pl-5"><p className="font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500">Understand</p><p className="mt-2 text-sm font-medium text-white">The work, not a mystery score</p></div></div></div>
         </div>
       </section>
 
+      <section id="growth" className="border-y border-white/[0.08] bg-[#080d17] px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
+            <div><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-200">Professional growth</p><h2 className="mt-5 max-w-xl text-5xl font-semibold leading-[0.92] tracking-[-0.06em] text-white sm:text-6xl">Progress leaves a trail.</h2></div>
+            <p className="max-w-lg pb-2 text-sm leading-relaxed text-slate-400">As new work is connected, the passport can show how evidence and demonstrated capabilities develop over time.</p>
+          </div>
+          <div className="relative mt-14 grid gap-8 border-t border-white/15 pt-8 sm:grid-cols-4">
+            <div aria-hidden="true" className="absolute left-0 right-0 top-[-1px] hidden h-px bg-gradient-to-r from-sky-200/80 via-violet-200/50 to-transparent sm:block" />
+            {[['Connect', 'New work joins the evidence trail.'], ['Inspect', 'Sources remain open to review.'], ['Recognize', 'Skills stay grounded in demonstrated work.'], ['Share', 'The professional passport reflects the trail.']].map(([title, copy], index) => (
+              <motion.article key={title} initial={reduced ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: reduced ? 0 : 0.55, delay: reduced ? 0 : index * 0.08 }} className="relative">
+                <span className="mb-5 hidden h-2 w-2 rounded-full bg-sky-100 shadow-[0_0_14px_rgba(153,202,255,.6)] sm:block" />
+                <p className="font-mono text-[9px] uppercase tracking-[0.17em] text-slate-500">{String(index + 1).padStart(2, '0')}</p><h3 className="mt-2 text-lg font-semibold text-white">{title}</h3><p className="mt-2 max-w-[230px] text-sm leading-relaxed text-slate-400">{copy}</p>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden px-5 py-28 sm:px-10 lg:px-16 lg:py-40">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(85,130,215,.18),transparent_55%)]" />
+        <div className="relative mx-auto max-w-7xl text-center"><p className="font-mono text-[10px] uppercase tracking-[0.24em] text-sky-200">The next step is yours</p><h2 className="mx-auto mt-6 max-w-5xl text-5xl font-semibold uppercase leading-[0.87] tracking-[-0.07em] text-white sm:text-7xl lg:text-8xl">Don&apos;t just tell your story.<br /><span className="text-slate-500">Show the proof.</span></h2><Link href="/register" className="mt-10 inline-flex items-center gap-3 bg-[#dcecff] px-6 py-4 text-[11px] font-bold uppercase tracking-[0.16em] text-[#08111e] transition hover:bg-white">Build your passport <ArrowRight className="h-4 w-4" /></Link><div className="mt-14 flex items-center justify-center gap-2 text-slate-500"><LockKeyhole className="h-3.5 w-3.5" /><span className="font-mono text-[8px] uppercase tracking-[0.16em]">Evidence stays inspectable</span></div></div>
+      </section>
+      </div>
     </div>
   );
 }

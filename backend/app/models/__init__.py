@@ -72,7 +72,7 @@ class PrivacySettings(Base, TimestampMixin):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), unique=True, nullable=False)
     passport_visibility: Mapped[str] = mapped_column(String(32), default="public")
     hidden_evidence: Mapped[bool] = mapped_column(Boolean, default=False)
-    hidden_contact: Mapped[bool] = mapped_column(Boolean, default=False)
+    hidden_contact: Mapped[bool] = mapped_column(Boolean, default=True)
     show_recruiter_views: Mapped[bool] = mapped_column(Boolean, default=True)
 
     user: Mapped["User"] = relationship("User", back_populates="privacy_settings")

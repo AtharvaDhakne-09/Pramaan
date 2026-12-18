@@ -14,16 +14,17 @@ from app.services.s3_service import get_s3_service
 
 
 ALLOWED_MIME = {
-    "image/jpeg", "image/png", "image/gif", "image/webp",
-    "application/pdf", "application/zip",
+    "image/jpeg", "image/png", "image/gif",
+    "text/plain", "application/pdf", "application/zip",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    "video/mp4", "video/webm",
+    "video/mp4",
 }
 
 
 def _detect_content_type(file_bytes: bytes, filename: str) -> str:
     """Perform lightweight signature validation; never trust browser MIME alone."""
+    ext = os.path.splitext(filename)[1].lower()
     if file_bytes.startswith(b"%PDF-"):
         return "application/pdf"
     if file_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -34,12 +35,23 @@ def _detect_content_type(file_bytes: bytes, filename: str) -> str:
         return "image/gif"
     if len(file_bytes) >= 12 and file_bytes[4:8] == b"ftyp":
         return "video/mp4"
+    if ext == ".txt":
+        try:
+            decoded = file_bytes.decode("utf-8")
+            if "\x00" not in decoded:
+                return "text/plain"
+        except UnicodeDecodeError:
+            pass
+        return "application/octet-stream"
     if zipfile.is_zipfile(io.BytesIO(file_bytes)):
-        ext = os.path.splitext(filename)[1].lower()
-        return {
-            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        }.get(ext, "application/zip")
+        with zipfile.ZipFile(io.BytesIO(file_bytes)) as archive:
+            members = set(archive.namelist())
+        if ext == ".docx" and {"[Content_Types].xml", "word/document.xml"}.issubset(members):
+            return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        if ext == ".pptx" and {"[Content_Types].xml", "ppt/presentation.xml"}.issubset(members):
+            return "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        if ext == ".zip":
+            return "application/zip"
     return "application/octet-stream"
 
 
@@ -87,7 +99,7 @@ def upload_evidence(
 
     try:
         s3 = get_s3_service()
-        result = s3.upload_file(io.BytesIO(file_bytes), filename, content_type, folder=f"evidence/{user.username}")
+        result = s3.upload_file(io.BytesIO(file_bytes), filename, detected_type, folder=f"evidence/{user.username}")
         item.file_key = result["key"]
         item.url = result["url"]
         item.upload_state = "processing"

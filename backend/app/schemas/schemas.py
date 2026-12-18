@@ -1,6 +1,7 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from typing import Any, Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from typing import Any, Literal, Optional
 from datetime import datetime
+from urllib.parse import urlsplit
 
 
 # ─── Common ───────────────────────────────────────────────────
@@ -16,7 +17,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
     full_name: str
-    role: str = "creator"
+    role: Literal["creator", "recruiter"] = "creator"
     country: Optional[str] = "India"
     college: Optional[str] = None
     degree: Optional[str] = None
@@ -119,6 +120,41 @@ class ProjectCreateRequest(BaseModel):
     deployment_url: Optional[str] = None
     technologies: list[str] = Field(default_factory=list)
     documentation: Optional[str] = None
+
+    @field_validator("repo_url")
+    @classmethod
+    def validate_repo_url(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+        parsed = urlsplit(value.strip())
+        parts = parsed.path.strip("/").split("/")
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname not in {"github.com", "www.github.com"}
+            or parsed.username
+            or parsed.password
+            or parsed.port is not None
+            or parsed.query
+            or parsed.fragment
+            or len(parts) != 2
+        ):
+            raise ValueError("Repository URL must be an HTTPS GitHub repository URL.")
+        owner, repository = parts
+        repository = repository.removesuffix(".git")
+        allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+        if not owner or not repository or any(char not in allowed for char in owner + repository):
+            raise ValueError("Repository URL must include a valid owner and repository name.")
+        return f"https://github.com/{owner}/{repository}"
+
+    @field_validator("deployment_url")
+    @classmethod
+    def validate_deployment_url(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+        parsed = urlsplit(value.strip())
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("Deployment URL must be an HTTP or HTTPS URL.")
+        return value.strip()
 
 
 class ProjectResponse(BaseModel):

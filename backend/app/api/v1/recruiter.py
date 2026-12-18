@@ -10,7 +10,7 @@ from app.api.v1.passport import get_public_passport
 from app.core.database import get_db
 from app.core.deps import RequireRecruiter
 from app.core.exceptions import not_found
-from app.models import Profile, RecruiterReport, SavedCandidate, User, VerifiedSkill
+from app.models import PrivacySettings, Profile, RecruiterReport, SavedCandidate, User, VerifiedSkill
 from app.schemas.schemas import APIResponse, CompareRequest, SaveCandidateRequest
 
 
@@ -40,7 +40,13 @@ def search_candidates(
     query = (
         db.query(User)
         .join(Profile)
-        .filter(User.role == "creator", User.is_deleted == False, User.is_email_verified == True)
+        .outerjoin(PrivacySettings, PrivacySettings.user_id == User.id)
+        .filter(
+            User.role == "creator",
+            User.is_deleted == False,
+            User.is_email_verified == True,
+            or_(PrivacySettings.id.is_(None), PrivacySettings.passport_visibility == "public"),
+        )
         .options(joinedload(User.profile), joinedload(User.verified_skills))
     )
 
@@ -59,10 +65,12 @@ def search_candidates(
         query = query.filter(or_(Profile.location.ilike(f"%{location}%"), Profile.country.ilike(f"%{location}%")))
     if grad_year:
         query = query.filter(Profile.grad_year == grad_year)
-    if min_reputation:
-        query = query.filter(Profile.reputation_score >= min_reputation)
-    if max_reputation:
+    if max_reputation is not None:
         query = query.filter(Profile.reputation_score <= max_reputation)
+    if min_reputation is not None:
+        query = query.filter(Profile.reputation_score >= min_reputation)
+    if skill:
+        query = query.filter(User.verified_skills.any(VerifiedSkill.skill_name.ilike(f"%{skill}%")))
 
     total = query.count()
     users = query.offset((page - 1) * page_size).limit(page_size).all()
@@ -70,8 +78,6 @@ def search_candidates(
     results = []
     for u in users:
         skills = u.verified_skills or []
-        if skill and not any(skill.lower() in s.skill_name.lower() for s in skills):
-            continue
         results.append({
             "id": u.id,
             "username": u.username,
@@ -111,7 +117,13 @@ def list_saved(db: Session = Depends(get_db), recruiter: User = RequireRecruiter
     results = []
     for s in saved:
         candidate = db.query(User).filter(User.id == s.candidate_id).options(joinedload(User.profile)).first()
-        if candidate and candidate.profile:
+        if (
+            candidate
+            and candidate.profile
+            and candidate.role == "creator"
+            and not candidate.is_deleted
+            and (not candidate.privacy_settings or candidate.privacy_settings.passport_visibility == "public")
+        ):
             results.append({
                 "username": candidate.username,
                 "full_name": candidate.full_name,
@@ -124,8 +136,13 @@ def list_saved(db: Session = Depends(get_db), recruiter: User = RequireRecruiter
 
 @router.post("/saved")
 def save_candidate(body: SaveCandidateRequest, db: Session = Depends(get_db), recruiter: User = RequireRecruiter):
-    candidate = db.query(User).filter(User.username == body.candidate_username.replace("@", "")).first()
-    if not candidate:
+    candidate = db.query(User).filter(
+        User.username == body.candidate_username.strip().removeprefix("@").lower(),
+        User.role == "creator",
+        User.is_deleted == False,
+        User.is_email_verified == True,
+    ).first()
+    if not candidate or (candidate.privacy_settings and candidate.privacy_settings.passport_visibility != "public"):
         raise not_found("Candidate", body.candidate_username)
 
     existing = db.query(SavedCandidate).filter(

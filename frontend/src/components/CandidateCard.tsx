@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { CandidateSummary } from '@/types';
 import { ShieldCheck, Award, GraduationCap, ChevronRight, CheckCircle2 } from 'lucide-react';
+import SpotlightCard from '@/components/motion/SpotlightCard';
+import TiltCard from '@/components/motion/TiltCard';
 
 interface CandidateCardProps {
   candidate: CandidateSummary;
@@ -11,7 +13,8 @@ interface CandidateCardProps {
 
 export default function CandidateCard({ candidate }: CandidateCardProps) {
   return (
-    <div className="bg-darkCard border-2 border-darkBorder hover:border-acidLime rounded-3xl p-6 transition-all duration-300 shadow-2xl flex flex-col justify-between group">
+    <TiltCard>
+    <SpotlightCard className="p-6 shadow-2xl flex flex-col justify-between h-full group">
       <div>
         
         {/* Top Header */}
@@ -77,6 +80,7 @@ export default function CandidateCard({ candidate }: CandidateCardProps) {
         </Link>
       </div>
 
-    </div>
+    </SpotlightCard>
+    </TiltCard>
   );
 }

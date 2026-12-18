@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import require_email_verified
 from app.core.exceptions import bad_request
@@ -27,7 +28,7 @@ async def upload_evidence(
     user: User = Depends(require_email_verified),
     db: Session = Depends(get_db),
 ):
-    content = await file.read()
+    content = await file.read(settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024 + 1)
     item = evidence_service.upload_evidence(
         db, user, content, file.filename or "upload.bin",
         file.content_type or "application/octet-stream",

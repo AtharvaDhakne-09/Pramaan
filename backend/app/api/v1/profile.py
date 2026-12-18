@@ -1,6 +1,9 @@
+import io
+
 from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import require_email_verified
 from app.core.exceptions import bad_request
@@ -14,6 +17,7 @@ from app.schemas.schemas import (
     UsernameChangeRequest,
 )
 from app.services import profile_service
+from app.services.evidence_service import _detect_content_type
 from app.services.s3_service import get_s3_service
 
 router = APIRouter(prefix="/profile", tags=["Profile"])
@@ -48,10 +52,23 @@ async def upload_photo(
     user: User = Depends(require_email_verified),
     db: Session = Depends(get_db),
 ):
-    content = await file.read()
+    content = await file.read(settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024 + 1)
+    if len(content) > settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024:
+        raise bad_request(f"File exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB}MB.")
+    detected_type = _detect_content_type(content, file.filename or "photo.jpg")
+    if detected_type not in {"image/jpeg", "image/png", "image/gif"}:
+        raise bad_request("Profile photos must be JPEG, PNG, or GIF images.")
+    if file.content_type and file.content_type not in {detected_type, "application/octet-stream"}:
+        raise bad_request("The supplied file type does not match the image contents.")
+
     s3 = get_s3_service()
-    import io
-    result = s3.upload_file(io.BytesIO(content), file.filename or "photo.jpg", file.content_type or "image/jpeg", folder=f"avatars/{user.username}")
+    result = s3.upload_file(
+        io.BytesIO(content),
+        file.filename or "photo.jpg",
+        detected_type,
+        folder=f"avatars/{user.username}",
+        public=True,
+    )
     data = profile_service.update_profile_photo(db, user, result["url"])
     return APIResponse(message="Photo uploaded", data=data)
 

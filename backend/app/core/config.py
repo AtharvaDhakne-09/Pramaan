@@ -29,11 +29,14 @@ class Settings(BaseSettings):
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/2"
 
     S3_ENDPOINT: str = "http://localhost:9000"
+    S3_EXTERNAL_ENDPOINT: str = "http://localhost:9000"
     S3_ACCESS_KEY: str = "pramaan_minio"
     S3_SECRET_KEY: str = "pramaan_minio_secret"
     S3_BUCKET: str = "pramaan-uploads"
+    S3_PUBLIC_BUCKET: str = "pramaan-public"
     S3_REGION: str = "us-east-1"
-    S3_PUBLIC_URL: str = "http://localhost:9000/pramaan-uploads"
+    # Bucket for intentionally public assets such as profile photos.
+    S3_PUBLIC_BUCKET_URL: str = "http://localhost:9000/pramaan-public"
 
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
@@ -55,9 +58,9 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_SIZE_MB: int = 50
     ALLOWED_UPLOAD_EXTENSIONS: List[str] = [
-        ".jpg", ".jpeg", ".png", ".gif", ".webp",
-        ".pdf", ".zip", ".docx", ".ppt", ".pptx",
-        ".mp4", ".webm",
+        ".jpg", ".jpeg", ".png", ".gif",
+        ".pdf", ".txt", ".zip", ".docx", ".pptx",
+        ".mp4",
     ]
 
     USERNAME_CHANGE_COOLDOWN_DAYS: int = 90

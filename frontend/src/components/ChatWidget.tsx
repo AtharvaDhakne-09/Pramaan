@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, X, Send, Bot, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { apiFetch } from '@/lib/auth';
 
 interface ChatMessage {
@@ -74,16 +75,25 @@ export default function ChatWidget() {
 
   return (
     <>
-      <button
+      <motion.button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Open chat'}
-        className="fixed bottom-5 right-5 z-[100] w-14 h-14 rounded-full bg-acidLime hover:bg-acidLimeHover text-darkCarbon shadow-xl flex items-center justify-center transition-transform hover:scale-105"
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.96 }}
+        className="fixed bottom-5 right-5 z-[100] w-14 h-14 rounded-full bg-acidLime hover:bg-acidLimeHover text-darkCarbon shadow-xl flex items-center justify-center"
       >
         {open ? <X className="w-6 h-6 stroke-[3]" /> : <MessageCircle className="w-6 h-6 stroke-[2.5]" />}
-      </button>
+      </motion.button>
 
+      <AnimatePresence>
       {open && (
-        <div className="fixed bottom-24 right-5 z-[100] w-[calc(100vw-2.5rem)] max-w-sm h-[540px] max-h-[70vh] rounded-2xl border border-darkBorder bg-darkCard shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+        <motion.div
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed bottom-24 right-5 z-[100] w-[calc(100vw-2.5rem)] max-w-sm h-[540px] max-h-[70vh] rounded-2xl border border-darkBorder bg-darkCard shadow-2xl flex flex-col overflow-hidden"
+        >
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-darkBorder bg-darkCarbon/80">
             <div className="relative">
               <div className="w-9 h-9 rounded-full bg-acidLime flex items-center justify-center text-darkCarbon">
@@ -146,8 +156,9 @@ export default function ChatWidget() {
               <Send className="w-5 h-5 stroke-[2.5]" />
             </button>
           </form>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

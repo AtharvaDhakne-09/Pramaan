@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Check, AlertCircle, Sparkles, User, Mail, Lock } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkUsername } from '@/lib/api';
 
@@ -61,7 +62,9 @@ export default function RegisterPage() {
 
         <div className="flex gap-1 mb-8">
           {steps.map((s, i) => (
-            <div key={s} className={`flex-1 h-1 rounded-full ${i + 1 <= step ? 'bg-acidLime' : 'bg-darkBorder'}`} />
+            <div key={s} className={`flex-1 h-1 rounded-full overflow-hidden ${i + 1 <= step ? 'bg-acidLime' : 'bg-darkBorder'}`}>
+              {i + 1 === step && <motion.div layoutId="register-step" className="h-full bg-acidLime" />}
+            </div>
           ))}
         </div>
 
